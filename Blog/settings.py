@@ -126,6 +126,11 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# 使用 Django 自带登录视图，访客访问受保护页面时跳转到这里。
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'blogs:home'
+LOGOUT_REDIRECT_URL = 'blogs:home'
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

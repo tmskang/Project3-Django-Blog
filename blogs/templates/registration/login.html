@@ -1,0 +1,17 @@
+{% extends 'blogs/base.html' %}
+{% block title %}登录 · Kang{% endblock %}
+{% block content %}
+<div class="wrap reading-wrap narrow">
+    <a class="back-link" href="{% url 'blogs:home' %}">← 返回首页</a>
+    <section class="article-card form-card">
+        <p class="kicker">ACCOUNT</p><h1>登录</h1>
+        <p class="form-note">登录后即可发布文章或编辑自己的文章。</p>
+        <form method="post" class="post-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button type="submit" class="btn primary">登录</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

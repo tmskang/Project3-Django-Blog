@@ -1,0 +1,17 @@
+{% extends 'blogs/base.html' %}
+{% block title %}编辑文章 · Kang{% endblock %}
+{% block content %}
+<div class="wrap reading-wrap">
+    <a class="back-link" href="{% url 'blogs:detail' post.pk %}">← 返回文章</a>
+    <section class="article-card form-card">
+        <p class="kicker">EDIT POST · #{{ post.pk }}</p>
+        <h1>编辑文章</h1>
+        <p class="form-note">作者 {{ post.owner.get_username }} · 创建于 {{ post.date_added|date:'Y-m-d H:i' }}</p>
+        <form method="post" class="post-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions"><button type="submit" class="btn primary">保存修改</button><a class="btn" href="{% url 'blogs:detail' post.pk %}">取消</a></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

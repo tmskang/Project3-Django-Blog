@@ -1,0 +1,13 @@
+{% extends 'blogs/base.html' %}
+{% block title %}403 · 访问受限{% endblock %}
+{% block content %}
+<div class="wrap reading-wrap narrow">
+    <section class="article-card error-card">
+        <p class="kicker">HTTP 403 FORBIDDEN</p>
+        <h1>访问受限</h1>
+        <p>只有文章作者可以编辑自己的文章。</p>
+        {% if user.is_authenticated %}<p>当前账号 <strong>{{ user.get_username }}</strong></p>{% endif %}
+        <a class="btn primary" href="{% url 'blogs:home' %}#blog">返回文章列表</a>
+    </section>
+</div>
+{% endblock %}

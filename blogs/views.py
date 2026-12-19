@@ -1,3 +1,53 @@
-from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
-# Create your views here.
+from .forms import PostForm
+from .models import BlogPost
+
+
+def home(request):
+    posts = BlogPost.objects.select_related('owner').all()
+    return render(request, 'blogs/home.html', {'posts': posts})
+
+
+def detail(request, pk):
+    post = get_object_or_404(BlogPost.objects.select_related('owner'), pk=pk)
+    return render(request, 'blogs/detail.html', {'post': post})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def new_post(request):
+    if request.method == 'POST':
+        form = PostForm(request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.owner = request.user
+            post.save()
+            return redirect('blogs:detail', pk=post.pk)
+    else:
+        form = PostForm()
+
+    return render(request, 'blogs/new_post.html', {'form': form})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def edit_post(request, pk):
+    post = get_object_or_404(BlogPost, pk=pk)
+
+    # 在显示表单和处理 POST 之前，都先检查已登录用户是否为作者。
+    if post.owner_id != request.user.pk:
+        raise PermissionDenied('只有文章作者可以修改这篇文章。')
+
+    if request.method == 'POST':
+        form = PostForm(request.POST, instance=post)
+        if form.is_valid():
+            form.save()
+            return redirect('blogs:detail', pk=post.pk)
+    else:
+        form = PostForm(instance=post)
+
+    return render(request, 'blogs/edit_post.html', {'form': form, 'post': post})

@@ -1,0 +1,17 @@
+{% extends 'blogs/base.html' %}
+{% block title %}发布文章 · Kang{% endblock %}
+{% block content %}
+<div class="wrap reading-wrap">
+    <a class="back-link" href="{% url 'blogs:home' %}#blog">← 返回文章列表</a>
+    <section class="article-card form-card">
+        <p class="kicker">NEW POST</p>
+        <h1>发布文章</h1>
+        <p class="form-note">当前作者 {{ user.get_username }}</p>
+        <form method="post" class="post-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions"><button type="submit" class="btn primary">发布文章</button><a class="btn" href="{% url 'blogs:home' %}#blog">取消</a></div>
+        </form>
+    </section>
+</div>
+{% endblock %}
