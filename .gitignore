@@ -1,0 +1,13 @@
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+/db.sqlite3
+/db.sqlite3-*
+/.django-secret-key
+/.env
+/.env.*
+/.vscode/
+/.idea/
+/staticfiles/
+*.log
