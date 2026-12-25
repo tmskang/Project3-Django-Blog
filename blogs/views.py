@@ -1,10 +1,37 @@
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
 from .forms import PostForm
 from .models import BlogPost
+
+
+@sensitive_post_parameters('password1', 'password2')
+@require_http_methods(['GET', 'POST'])
+def register(request):
+    if request.user.is_authenticated:
+        return redirect('blogs:home')
+
+    # 只允许继续访问发布页，避免根据任意 next 参数跳转。
+    next_url = request.GET.get('next', '')
+    if next_url != reverse('blogs:new_post'):
+        next_url = ''
+
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect(next_url or 'blogs:home')
+    else:
+        form = UserCreationForm()
+
+    return render(request, 'registration/register.html', {'form': form, 'next': next_url})
 
 
 def home(request):

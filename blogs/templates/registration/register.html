@@ -1,0 +1,36 @@
+{% extends 'blogs/base.html' %}
+{% block title %}注册 · Kang{% endblock %}
+{% block content %}
+<div class="wrap reading-wrap narrow">
+    <a class="back-link" href="{% url 'blogs:home' %}">← 返回首页</a>
+    <section class="article-card form-card">
+        <p class="kicker">ACCOUNT</p>
+        <h1>注册账号</h1>
+        <p class="form-note">注册后自动登录。发布文章时，用户名会公开显示为作者。</p>
+        <form method="post" class="post-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="account-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    <div class="field-hint" id="{{ field.auto_id }}_helptext">
+                        {% if field.name == 'username' %}
+                            最多 150 字，可用中文、字母、数字和 <code>@.+-_</code>
+                        {% elif field.name == 'password1' %}
+                            至少 8 位，不能全是数字。请避开常见密码和与用户名相似的密码。
+                        {% else %}
+                            请再次输入相同的密码。
+                        {% endif %}
+                    </div>
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <div class="form-actions">
+                <button type="submit" class="btn primary">注册并登录</button>
+                <span class="account-link">已有账号？<a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">去登录</a></span>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

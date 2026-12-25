@@ -10,7 +10,10 @@
             {% csrf_token %}
             {{ form.as_p }}
             {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-            <button type="submit" class="btn primary">登录</button>
+            <div class="form-actions">
+                <button type="submit" class="btn primary">登录</button>
+                <span class="account-link">还没有账号？<a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">立即注册</a></span>
+            </div>
         </form>
     </section>
 </div>

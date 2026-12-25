@@ -9,6 +9,75 @@ from .forms import PostForm
 from .models import BlogPost
 
 
+class RegistrationTests(TestCase):
+    def setUp(self):
+        self.url = reverse('register')
+        self.data = {
+            'username': 'new_writer',
+            'password1': 'test-only-signup-73',
+            'password2': 'test-only-signup-73',
+        }
+
+    def test_guest_can_find_registration_on_home_and_login(self):
+        for url in [reverse('blogs:home'), reverse('login')]:
+            self.assertContains(self.client.get(url), f'href="{self.url}"')
+        response = self.client.get(self.url)
+        self.assertContains(response, '注册并登录')
+        self.assertEqual(list(response.context['form'].fields), ['username', 'password1', 'password2'])
+
+    def test_register_logs_in_as_regular_user_and_allows_publishing(self):
+        response = self.client.post(self.url, {**self.data, 'is_staff': '1', 'is_superuser': '1'})
+        self.assertRedirects(response, reverse('blogs:home'))
+        user = get_user_model().objects.get(username=self.data['username'])
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.check_password(self.data['password1']))
+        self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
+        self.assertNotContains(self.client.get(reverse('blogs:home')), f'href="{self.url}"')
+        self.client.post(reverse('blogs:new_post'), {'title': '第一篇', 'text': '正文'})
+        self.assertEqual(BlogPost.objects.get().owner, user)
+
+    def test_duplicate_username_and_invalid_passwords_are_rejected(self):
+        User = get_user_model()
+        User.objects.create_user(username='taken')
+        for changes, field in [
+            ({'username': 'taken'}, 'username'),
+            ({'password2': 'does-not-match'}, 'password2'),
+            ({'password1': '123', 'password2': '123'}, 'password2'),
+        ]:
+            with self.subTest(changes=changes):
+                response = self.client.post(self.url, {**self.data, **changes})
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(field, response.context['form'].errors)
+                self.assertContains(response, 'class="errorlist"')
+                self.assertNotIn('_auth_user_id', self.client.session)
+                self.assertEqual(User.objects.count(), 1)
+
+    def test_logged_in_user_cannot_replace_session_by_registering(self):
+        user = get_user_model().objects.create_user(username='current')
+        self.client.force_login(user)
+        self.assertRedirects(self.client.get(self.url), reverse('blogs:home'))
+        self.assertRedirects(self.client.post(self.url, self.data), reverse('blogs:home'))
+        self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    def test_registration_can_resume_publishing(self):
+        new_post = reverse('blogs:new_post')
+        response = self.client.get(new_post, follow=True)
+        signup = f'{self.url}?next={new_post}'
+        self.assertContains(response, f'href="{signup}"')
+        self.assertRedirects(self.client.post(signup, self.data), new_post)
+
+    def test_registration_ignores_external_redirect(self):
+        response = self.client.post(f'{self.url}?next=https://example.com/', self.data)
+        self.assertRedirects(response, reverse('blogs:home'))
+
+    def test_registration_requires_csrf_token(self):
+        client = Client(enforce_csrf_checks=True)
+        self.assertEqual(client.post(self.url, self.data).status_code, 403)
+        self.assertFalse(get_user_model().objects.exists())
+
+
 class BlogAccessTests(TestCase):
     @classmethod
     def setUpTestData(cls):
