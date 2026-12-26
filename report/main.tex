@@ -1,0 +1,369 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+% This template can be modified according to the specific requirements of your experiment or project.
+% Produced by: Chao Fan and Kewei Ou, AI School of SZU
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+\setCJKmainfont{Noto Serif CJK SC} % 设置中文字体（Overleaf自带Noto字体）
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc}    % 坐标计算
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+    
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{项目三：基于 Django 的个人博客}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{樊\quad 超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{康圳铭}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681049}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026.12.19--2026.12.27}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026.12.26}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+% Experiment Objectives
+
+
+\section{Objectives}
+
+本项目用 Django 搭建个人博客，在首页介绍自己的研究兴趣，公开分享课程笔记。访客可以按日期浏览文章并阅读全文，普通用户登录后可以发布文章。对于同一篇文章，作者能修改并保存，其他用户即使知道编辑地址也无法修改原文。实验通过切换账号、刷新页面和核对数据库记录来验证这三项要求。
+
+
+% Experiment Process
+\section{Overview}
+博客由 \texttt{Blog} 项目和 \texttt{blogs} 应用组成。前者配置数据库、登录和总路由，后者负责文章的存取和页面展示。以一篇学习笔记为例，页面流程分为三步。
+\begin{enumerate}
+    \item[Spot 1]: \textbf{准备内容。} 在 Django Admin 中添加《ViT 怎么切图》和《为什么文字能搜到图片》，将两篇文章的作者都设为普通账号 \texttt{demo\_author}。
+    \item[Spot 2]: \textbf{公开阅读。} 退出后台后打开首页，查看作者简介和按日期排列的文章。点击标题进入详情页，阅读完整正文，再通过“返回文章列表”回到首页。
+    \item[Spot 3]: \textbf{发布与编辑。} 作者登录后发布第三篇文章，修改标题并刷新。随后换用 \texttt{demo\_reader} 访问同一篇文章，分别尝试阅读和编辑。
+\end{enumerate}
+
+% Figure
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figs/home.jpg}
+    \caption{访客首页。左侧为个人简介，右侧按日期列出两篇初始文章。}
+    \label{fig:vit-arch}
+\end{figure}
+
+\noindent\textbf{运行环境}\quad Python 3.12.13、Django 5.2.20、SQLite。\\
+\textbf{代码版本}\quad 本地 Git 提交 \texttt{5463af3}。\\
+\textbf{项目仓库}\quad {\small\texttt{https://github.com/tmskang/Project3-Django-Blog}}
+
+
+\medskip
+\noindent\textbf{本地复现}\quad 在含 \texttt{manage.py} 的目录中创建并激活虚拟环境，依次执行以下命令。服务默认运行在 \texttt{127.0.0.1:8000}。启动后登录 \texttt{/admin/}，创建两个普通账号，按 Spot 1 准备文章。
+\begin{verbatim}
+    python -m pip install -r requirements.txt
+    python manage.py migrate
+    python manage.py createsuperuser
+    python manage.py runserver
+\end{verbatim}
+
+\clearpage
+% Implementation Details
+\section{Implementations}
+图~\ref{fig:vit-arch} 中，个人简介来自首页模板，学习笔记来自数据库。以第 3 篇文章为例，下面说明浏览器打开页面、提交表单时，服务器怎样找到文章并决定能否写入。
+
+\begin{enumerate}
+    \item[Part 1]: \textbf{从地址找到文章。}
+    \texttt{Blog/urls.py} 把文章请求交给 \texttt{blogs/urls.py}。
+    访问 \texttt{/posts/3/} 时，路由把数字 3 作为主键交给 \texttt{detail}。
+    视图用 \texttt{get\_object\_or\_404} 查询 \texttt{BlogPost}，找到后将文章交给详情模板，找不到时返回 404。首页通过以下语句取出文章及关联作者，模板逐行显示日期、用户名、标题和最多 90 个字符的摘要。
+\begin{verbatim}
+    posts = BlogPost.objects.select_related('owner').all()
+\end{verbatim}
+
+    每篇文章用 \texttt{title} 保存标题，用 \texttt{text} 保存正文。首次写入时 Django 自动填写 \texttt{date\_added}，\texttt{owner} 通过外键指向用户。默认先按创建时间倒序排列，时间相同时按主键倒序排列，因此修改旧文章的标题不会改变它在列表中的位置。
+
+    \item[Part 2]: \textbf{发布时确定作者。}
+    登录后打开 \texttt{/posts/new/}，服务器返回空表单。提交时，\texttt{PostForm} 只接收标题和正文。校验通过后，\texttt{new\_post} 执行以下代码。
+\begin{verbatim}
+    post = form.save(commit=False)
+    post.owner = request.user
+    post.save()
+    return redirect('blogs:detail', pk=post.pk)
+\end{verbatim}
+    第一步先在内存中生成文章对象。服务器根据登录会话设置作者，再把记录写入数据库。浏览器随后请求新文章的详情页，刷新时只会重新读取这条记录。即使提交的数据中另带一个 \texttt{owner}，表单也会忽略它。
+
+    \item[Part 3]: \textbf{编辑时核对作者。}
+    \texttt{edit\_post} 先通过 \texttt{login\_required} 检查登录状态，再按主键取出文章。下面的判断位于 GET 和 POST 分支之前。
+\begin{verbatim}
+    if post.owner_id != request.user.pk:
+        raise PermissionDenied('只有文章作者可以修改这篇文章。')
+\end{verbatim}
+    \texttt{owner\_id} 是数据库里保存的作者编号，\texttt{request.user.pk} 是本次请求的用户编号。两者相同才继续处理。打开页面时，\texttt{PostForm(instance=post)} 回填原值；提交时，\texttt{PostForm(request.POST, instance=post)} 将新内容绑定到同一条记录。校验通过后调用 \texttt{save()} 更新原文。若标题为空，编辑页会保留输入并显示错误，数据库中的原文仍可访问。
+\end{enumerate}
+
+\medskip
+\noindent\textcolor{red!70!black}{\textbf{个人改动}}\quad
+我把个人主页中的简介和研究兴趣迁入 Django 模板，在右栏加入数据库驱动的文章列表。在课件的博客练习基础上，我把发布和编辑拆成两个视图，共用同一个表单类，并把作者校验放到两个请求分支之前。随后加入自助注册和主题切换，用浏览器的 \texttt{localStorage} 记住读者的配色选择。
+
+\clearpage
+\section{Results}
+
+\noindent\textbf{作者发布和修改同一篇文章}\quad
+在当前版本的独立演示库中，载入 12 月 19 日通过后台录入的两篇文章，按原验收步骤重新发布、编辑和截图。图~\ref{fig:vit-arch} 展示了发布前的首页。普通用户 \texttt{demo\_author} 发布《我的 Django 博客开发记录》后，浏览器跳转到 \texttt{/posts/3/}，文章总数由 2 变为 3。随后作者只在标题末尾加上“（已编辑）”，保存并刷新原地址。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figs/published.jpg}\\[0.2cm]
+    \includegraphics[width=0.82\linewidth]{figs/edited.jpg}
+    \caption{上图为发布后的详情，下图为编辑保存并刷新后的详情。标题发生变化，创建时间、作者和正文保持一致。}
+    \label{fig:saved}
+\end{figure}
+
+\noindent\begin{minipage}[c]{0.49\linewidth}
+    \textbf{另一个账号尝试编辑}\par\smallskip
+    换用普通账号 \texttt{demo\_reader} 后，详情页仍可打开，编辑入口消失。直接输入 \texttt{/posts/3/edit/} 得到右图的提示。再带有效的 CSRF 令牌向该地址提交修改，服务器仍然返回 403。
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figs/denied.jpg}
+\end{minipage}
+
+\medskip
+验收时对比了这次请求前后每篇文章的主键、标题、正文、创建时间和作者，五项均一致。再次只读查询 SQLite，表中共有 3 条记录，第 3 篇仍属于 \texttt{demo\_author}，标题与图~\ref{fig:saved} 下图相同。
+
+\clearpage
+\noindent\textbf{三种身份的请求结果}\quad
+表~\ref{tab:requests} 汇总 12 月 19 日的本地验收记录。访客请求发布页和作者成功发文都可能返回 302。为判断请求是否成功，我同时检查了响应的跳转地址和数据库里的文章数。
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{@{}lll l@{}}
+        \hline
+        身份 & 操作 & 状态码 & 页面或数据结果 \\
+        \hline
+        访客 & 打开首页、查看全文 & 200 & 可以读取文章 \\
+        访客 & 访问发布页或编辑页 & 302 & 转到登录页，保留原地址 \\
+        作者 & 发布并跟随跳转 & $302 \to 200$ & 新增一条记录，主键为 3 \\
+        作者 & 编辑并跟随跳转 & $302 \to 200$ & 主键仍为 3，标题已更新 \\
+        其他用户 & 查看第 3 篇文章 & 200 & 读到修改后的全文 \\
+        其他用户 & 打开编辑页或提交修改 & 403 & 拒绝请求，原文保留 \\
+        \hline
+    \end{tabular}
+    \caption{访客、文章作者和其他普通用户的请求结果}\label{tab:requests}
+\end{table}
+
+\medskip
+\noindent\textbf{注册与自动化复测}\par\medskip
+访客从发布页进入注册流程。两次密码不一致时，注册表单在确认框下显示错误。填写一致并通过校验后，浏览器回到发布页，页面列出当前登录的作者。
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[c]{0.47\linewidth}\centering
+        \includegraphics[width=\linewidth]{figs/error.png}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.47\linewidth}\centering
+        \includegraphics[width=\linewidth]{figs/writer.png}
+    \end{minipage}
+    \caption{左图为密码确认框的校验反馈，右图为普通账号注册成功后看到的发布页。}
+\end{figure}
+
+在临时测试数据库中，13 项博客访问测试和 7 项注册测试全部通过。系统检查通过，模型定义与迁移文件一致。
+
+\medskip
+\noindent\textbf{异常输入与回归测试}\quad 我在临时测试库中分别检查了以下三种容易漏掉的情况。
+\begin{itemize}
+    \item 普通用户提交新文章时，额外指定另一人的账号编号。查询新记录时，作者仍是登录用户。
+    \item 作者把标题清空后保存。页面给出字段错误，重新查询时，原来的标题和正文都保留。
+    \item 两次注册使用相同的用户名。第二次请求返回带错误提示的表单，用户总数没有增加。
+\end{itemize}
+
+\noindent 在项目目录中执行以下命令，依次检查项目配置、模型迁移和应用行为。
+\begin{verbatim}
+    python manage.py check
+    python manage.py makemigrations --check --dry-run
+    python manage.py test blogs -v 2
+\end{verbatim}
+
+\clearpage
+\section{Discussion}
+
+\noindent\textbf{怎样判断编辑功能正确？}\quad 同一篇文章在不同账号下有不同的操作权限。即使页面隐藏了编辑按钮，读者仍然可以手动输入地址。因此服务器需要在显示表单和保存之前都核对文章归属。另一方面，验证作者修改是否成功还需要同时检查主键和总数。如果只检查新标题能否显示，重复插入一篇同名文章也可能通过验收。
+
+\medskip
+\noindent\textbf{首页为什么只需要一次查询？}\quad
+我用 Django 的 \texttt{CaptureQueriesContext} 统计读取全部 3 篇文章并依次访问作者用户名时执行的 SQL 条数。三篇文章都属于同一位作者，两种写法返回的用户名完全一致。
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}lcl@{}}
+        \hline
+        读取方式 & SQL 条数 & 查询内容 \\
+        \hline
+        \texttt{BlogPost.objects.all()} & 4 & 文章列表 1 次，逐篇查作者 3 次 \\
+        \texttt{select\_related('owner')} & 1 & 联表读取文章和作者 \\
+        访客实际请求首页 & 1 & 返回 200，页面包含三篇文章 \\
+        \hline
+    \end{tabular}
+    \caption{同一数据库下读取文章和作者的查询次数}
+\end{table}
+
+直接使用默认查询时，文章记录中只保存着作者编号。模板逐篇读取用户名时，每个对象都会再查一次用户表。使用 \texttt{select\_related} 后，数据库在同一条查询中返回文章及作者。实验统计的是 SQL 条数，页面响应耗时还取决于返回的数据量及模板渲染时间。随着文章增加，即便只查询一次，首页依然要读取全部正文，再由模板截取摘要。下一步可按日期分页，每次只取当前页需要显示的文章。
+
+\bigskip
+\noindent\textbf{从访客到作者的页面流程}\quad
+访客直接访问发布页时，登录页会记录原地址。此时选择注册，成功后就能继续写作。若把返回地址换成外部网址，注册视图会忽略该参数并转到首页。
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        pagebox/.style={draw=black!65,fill=black!3,rounded corners=2pt,align=center,
+                     minimum width=2.65cm,minimum height=0.9cm,font=\small},
+        link/.style={->,semithick,>=stealth},
+        tag/.style={font=\footnotesize,fill=white,inner sep=1.5pt}]
+        \node[pagebox] (home) at (0,0) {访客首页};
+        \node[pagebox] (detail) at (4.9,0) {文章详情};
+        \node[pagebox] (check) at (9.8,0) {核对作者};
+        \node[pagebox] (login) at (0,-2.05) {登录或注册};
+        \node[pagebox] (new) at (4.9,-2.05) {发布表单};
+        \node[pagebox] (edit) at (9.8,-2.05) {编辑原文};
+        \node[pagebox] (reject) at (9.8,1.95) {403 访问受限};
+        \draw[link] (home) -- node[tag,above]{点击标题} (detail);
+        \draw[link] (detail) -- node[tag,above]{请求编辑} (check);
+        \draw[link] (check) -- node[tag,right=2pt]{其他用户} (reject);
+        \draw[link] (check) -- node[tag,right=2pt]{原作者} (edit);
+        \draw[link] (home) -- node[tag,right]{准备发文} (login);
+        \draw[link] (login) -- node[tag,above]{认证成功} (new);
+        \draw[link] (new) -- node[tag,right]{发布} (detail);
+        \draw[link] (edit.north west) -- node[tag,sloped,above]{保存} (detail.south east);
+    \end{tikzpicture}
+    \caption{阅读与发文流程。编辑分支以已登录的用户为例。}
+\end{figure}
+
+\medskip
+\noindent{\small\textbf{参考资料与素材}\quad 课程《个人博客作业要求》《Web Mechanics》《Django》；个人主页源码 \texttt{github.com/iKangzm/iKangzm.github.io}。网页截图来自当前版本在默认端口的本地复现，流程图根据路由与视图绘制。Codex 辅助完成博客功能开发、测试及报告撰写。}
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick] 
+    ($(current page.north west)+(2cm,-3cm)$) 
+    rectangle 
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}
